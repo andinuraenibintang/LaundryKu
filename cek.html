@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaundryKu - Cek Status Cucian</title>
+<style>
+:root{--bg:#eef7f9;--surface:#fff;--ink:#0d2b3a;--muted:#5b7482;--line:#d5e5ea;--brand:#0b5d7a;--aqua:#19b3c6;--danger:#c8353f;--errbg:#fde8ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1c26;--surface:#12303f;--ink:#e6f3f7;--muted:#98b3c0;--line:#25495a;--brand:#5cc8dc;--danger:#ff9aa1;--errbg:#40202a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#0b5d7a,#19b3c6);color:#fff;padding:44px 20px 90px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:-.02em}
+.hero p{margin:0;opacity:.9}
+main{max-width:520px;margin:-56px auto 0;padding:0 20px 50px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+form{display:flex;gap:10px}
+input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;text-transform:uppercase}
+button{border:0;border-radius:10px;padding:12px 20px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer}
+@media(prefers-color-scheme:dark){button{color:#08222c}}
+button:disabled{opacity:.6}
+.hint{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.err{background:var(--errbg);color:var(--danger);padding:12px 14px;border-radius:12px;margin-bottom:16px}
+.kode{color:var(--muted);font-size:.9rem}
+.nama{font-size:1.3rem;font-weight:800;margin:2px 0 14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 20px}
+dt{color:var(--muted)} dd{margin:0;font-weight:600;text-align:right}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--muted);position:relative}
+li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;background:var(--surface)}
+li.done{color:var(--ink)} li.done::before{background:var(--aqua);border-color:var(--aqua)}
+li.now{color:var(--ink);font-weight:800} li.now::before{background:var(--brand);border-color:var(--brand);box-shadow:0 0 0 4px rgba(25,179,198,.3)}
+li small{font-weight:400;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>LaundryKu</h1>
+  <p>Cek status cucian Anda</p>
+</div>
+<main>
+  <div class="card">
+    <form id="form">
+      <input id="kode" placeholder="Contoh: LD261118-001" aria-label="Kode pesanan" autocomplete="off" required>
+      <button id="tombol">Cek</button>
+    </form>
+    <p class="hint">Kode pesanan ada pada pesan WhatsApp yang Anda terima.</p>
+  </div>
+  <div id="hasil" aria-live="polite"></div>
+</main>
+
+<script>
+// GANTI dengan Web app URL dari Tahap 3 (berakhiran /exec)
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7wOVah0iYa1jmGFeZTWNCPASmlMZAHsGcDUKwuQnc3bbMgcPYS7v-12py6ctdX65x8w/exec";
+
+const LANGKAH = [
+  ["Diterima", "Cucian sudah kami terima"],
+  ["Diproses", "Sedang dicuci"],
+  ["Selesai", "Siap diambil"],
+  ["Diambil", "Sudah diambil"]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+
+async function cek(kode) {
+  $("tombol").disabled = true; $("tombol").textContent = "...";
+  $("hasil").innerHTML = "";
+  try {
+    if (WEB_APP_URL.startsWith("PASTE")) throw new Error("WEB_APP_URL belum diisi di kode");
+    const res = await fetch(WEB_APP_URL + "?action=status&kode=" + encodeURIComponent(kode));
+    const j = await res.json();
+    if (j.status !== "ok") throw new Error(j.message);
+    tampil(j.data);
+  } catch (e) {
+    $("hasil").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  }
+  $("tombol").disabled = false; $("tombol").textContent = "Cek";
+}
+
+function tampil(d) {
+  const idx = LANGKAH.findIndex(l => l[0] === d.Status);
+  const langkah = LANGKAH.map((l, i) =>
+    `<li class="${i < idx ? "done" : i === idx ? "now" : ""}">${l[0]} <small>${l[1]}</small></li>`).join("");
+  $("hasil").innerHTML = `<div class="card">
+    <div class="kode">Kode ${esc(d.Kode)}</div>
+    <div class="nama">Halo, ${esc(d.Nama)}</div>
+    <dl>
+      <dt>Layanan</dt><dd>${esc(d.Layanan)}</dd>
+      <dt>Berat</dt><dd>${esc(d.Berat)} kg</dd>
+      <dt>Total</dt><dd>${rp(d.Total)}</dd>
+      <dt>Tanggal masuk</dt><dd>${esc(d.Tanggal)}</dd>
+      <dt>Estimasi selesai</dt><dd>${esc(d.Estimasi)}</dd>
+    </dl>
+    <ol>${langkah}</ol></div>`;
+}
+
+$("form").addEventListener("submit", e => { e.preventDefault(); cek($("kode").value.trim()); });
+
+// Mendukung link langsung: cek.html?kode=LD261118-001
+const awal = new URLSearchParams(location.search).get("kode");
+if (awal) { $("kode").value = awal; cek(awal); }
+</script>
+</body>
+</html>

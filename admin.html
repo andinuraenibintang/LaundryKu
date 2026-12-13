@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaundryKu - Admin</title>
+<style>
+:root{--bg:#eef7f9;--surface:#fff;--ink:#0d2b3a;--muted:#5b7482;--line:#d5e5ea;--brand:#0b5d7a;--aqua:#19b3c6;--danger:#c8353f;--wa:#1faa59;
+--s1:#e3eeff;--s1t:#1d4ea8;--s2:#fff0cc;--s2t:#7d5200;--s3:#dcf4e4;--s3t:#14663a;--s4:#e9e9f0;--s4t:#4b4b5c}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1c26;--surface:#12303f;--ink:#e6f3f7;--muted:#98b3c0;--line:#25495a;--brand:#5cc8dc;--aqua:#19b3c6;--danger:#ff8089;
+--s1:#1b3157;--s1t:#a9c6ff;--s2:#4a3a10;--s2t:#ffd98a;--s3:#173d28;--s3t:#9fe3bf;--s4:#2c2f3d;--s4t:#c4c6d6}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+@media(prefers-color-scheme:dark){.btn{color:#08222c}}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.del{background:transparent;color:var(--danger);border:1px solid var(--line)}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 5px}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0b5d7a,#19b3c6)}
+.box{background:var(--surface);border-radius:18px;padding:28px;width:min(380px,100%)}
+.box h1{margin:0 0 4px;font-size:1.6rem}
+.box p{margin:0 0 6px;color:var(--muted)}
+.err{color:var(--danger);font-size:.92rem;min-height:1.4em;margin-top:8px}
+
+/* app */
+header{background:var(--brand);color:#fff}
+@media(prefers-color-scheme:dark){header{background:#0a2a38}}
+.bar{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:1.2rem}.logo span{color:#8ff0ff}
+header .btn{background:rgba(255,255,255,.15);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media(prefers-color-scheme:dark){.tab[aria-pressed=true]{color:#08222c}}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.head h2{margin:0;font-size:1.3rem}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sum b{display:block;font-size:1.5rem;line-height:1.2}
+.sum small{color:var(--muted)}
+.wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+td.act{display:flex;gap:6px}
+.st{border:0;border-radius:999px;padding:5px 10px;font-weight:700;font-size:.85rem;width:auto;cursor:pointer}
+.st1{background:var(--s1);color:var(--s1t)}.st2{background:var(--s2);color:var(--s2t)}
+.st3{background:var(--s3);color:var(--s3t)}.st4{background:var(--s4);color:var(--s4t)}
+
+dialog{border:0;border-radius:16px;padding:22px;width:min(440px,92vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,28,.55)}
+dialog h3{margin:0 0 4px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:.92rem}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;z-index:9}
+#toast.bad{background:var(--danger);color:#fff}
+@media(max-width:700px){.sum{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="box">
+    <h1>Laundry<span style="color:var(--aqua)">Ku</span></h1>
+    <p>Masuk sebagai admin</p>
+    <label for="pin">PIN Admin</label>
+    <input id="pin" type="password" autocomplete="current-password" placeholder="Masukkan PIN">
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn" id="btnMasuk" style="width:100%;margin-top:6px">Masuk</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header><div class="bar">
+    <div class="logo">Laundry<span>Ku</span> · Admin</div>
+    <button class="btn sm" id="btnKeluar">Keluar</button>
+  </div></header>
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div id="sum"></div>
+    <div class="head"><h2 id="judul"></h2><button class="btn" id="btnTambah">+ Tambah</button></div>
+    <div class="wrap" id="tabel"></div>
+  </main>
+</div>
+
+<dialog id="dlgForm">
+  <form id="form" method="dialog">
+    <h3 id="formJudul"></h3>
+    <div id="formIsi"></div>
+    <div class="row">
+      <button type="button" class="btn ghost" id="batal">Batal</button>
+      <button class="btn" id="simpan" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgWA">
+  <h3>Kirim notifikasi WhatsApp</h3>
+  <p style="margin:0;color:var(--muted)" id="waInfo"></p>
+  <pre id="waPesan"></pre>
+  <div class="row">
+    <button class="btn ghost" id="waTutup">Tutup</button>
+    <a class="btn wa" id="waLink" target="_blank" rel="noopener" style="text-decoration:none">Buka WhatsApp</a>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+// GANTI dengan Web app URL dari Tahap 3 (berakhiran /exec)
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7wOVah0iYa1jmGFeZTWNCPASmlMZAHsGcDUKwuQnc3bbMgcPYS7v-12py6ctdX65x8w/exec";
+
+const STATUS = ["Diterima","Diproses","Selesai","Diambil"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+
+let pin = "", tab = "transaksi", data = {pelanggan:[], layanan:[], transaksi:[]}, edit = null;
+try { pin = sessionStorage.getItem("pin") || ""; } catch (e) {}
+
+/* ---------- komunikasi dengan server ---------- */
+async function api(body) {
+  if (WEB_APP_URL.startsWith("PASTE")) throw new Error("WEB_APP_URL belum diisi di kode");
+  const res = await fetch(WEB_APP_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},   // hindari preflight CORS
+    body: JSON.stringify(Object.assign({pin}, body))
+  });
+  const j = await res.json();
+  if (j.status !== "ok") throw new Error(j.message);
+  return j.data;
+}
+
+function toast(pesan, buruk) {
+  const t = $("toast");
+  t.textContent = pesan; t.className = buruk ? "bad" : ""; t.style.display = "block";
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.style.display = "none", 3200);
+}
+
+async function muat() {
+  const [p, l, t] = await Promise.all(["pelanggan","layanan","transaksi"].map(e => api({action:"list", entitas:e})));
+  data = {pelanggan:p, layanan:l, transaksi:t};
+  render();
+}
+
+/* ---------- login ---------- */
+async function masuk() {
+  pin = $("pin").value.trim();
+  $("loginErr").textContent = "";
+  $("btnMasuk").disabled = true;
+  try {
+    await api({action:"login"});
+    try { sessionStorage.setItem("pin", pin); } catch (e) {}
+    bukaApp();
+  } catch (e) { $("loginErr").textContent = e.message; }
+  $("btnMasuk").disabled = false;
+}
+async function bukaApp() {
+  $("login").hidden = true; $("app").hidden = false;
+  try { await muat(); } catch (e) { toast(e.message, true); keluar(); }
+}
+function keluar() {
+  pin = ""; try { sessionStorage.removeItem("pin"); } catch (e) {}
+  $("app").hidden = true; $("login").hidden = false; $("pin").value = "";
+}
+
+/* ---------- tampilan ---------- */
+const JUDUL = {transaksi:"Transaksi Cucian", pelanggan:"Data Pelanggan", layanan:"Jenis Layanan"};
+
+function render() {
+  $("tabs").innerHTML = Object.keys(JUDUL).map(k =>
+    `<button class="tab" data-tab="${k}" aria-pressed="${k === tab}">${JUDUL[k].split(" ")[k === "transaksi" ? 0 : 1] || JUDUL[k]}</button>`).join("");
+  $("judul").textContent = JUDUL[tab];
+  $("sum").innerHTML = tab === "transaksi" ? ringkasan() : "";
+  $("tabel").innerHTML = ({transaksi:tabelTransaksi, pelanggan:tabelPelanggan, layanan:tabelLayanan})[tab]();
+}
+
+function ringkasan() {
+  const t = data.transaksi, n = s => t.filter(x => x.Status === s).length;
+  const omzet = t.reduce((a, x) => a + Number(x.Total), 0);
+  return `<div class="sum"><div><b>${t.length}</b><small>Total pesanan</small></div>
+    <div><b>${n("Diterima") + n("Diproses")}</b><small>Sedang dikerjakan</small></div>
+    <div><b>${n("Selesai")}</b><small>Siap diambil</small></div>
+    <div><b>${rp(omzet)}</b><small>Total transaksi</small></div></div>`;
+}
+
+const aksi = id => `<td class="act"><button class="btn ghost sm" data-act="edit" data-id="${esc(id)}">Ubah</button>
+  <button class="btn del sm" data-act="del" data-id="${esc(id)}">Hapus</button></td>`;
+
+function tabelTransaksi() {
+  if (!data.transaksi.length) return `<div class="empty">Belum ada transaksi. Klik "+ Tambah".</div>`;
+  const nama = id => (data.pelanggan.find(p => p.ID === id) || {Nama:"(dihapus)"}).Nama;
+  const baris = data.transaksi.slice().reverse().map(t => {
+    const opsi = STATUS.map(s => `<option${s === t.Status ? " selected" : ""}>${s}</option>`).join("");
+    return `<tr><td><b>${esc(t.Kode)}</b></td><td>${esc(t.Tanggal)}</td><td>${esc(nama(t.ID_Pelanggan))}</td>
+      <td>${esc(t.Layanan)}</td><td>${esc(t.Berat)} kg</td><td>${rp(t.Total)}</td>
+      <td><select class="st st${STATUS.indexOf(t.Status) + 1}" data-act="status" data-id="${esc(t.Kode)}" aria-label="Status ${esc(t.Kode)}">${opsi}</select></td>
+      <td class="act"><button class="btn wa sm" data-act="wa" data-id="${esc(t.Kode)}">WhatsApp</button>
+      <button class="btn ghost sm" data-act="edit" data-id="${esc(t.Kode)}">Ubah</button>
+      <button class="btn del sm" data-act="del" data-id="${esc(t.Kode)}">Hapus</button></td></tr>`;
+  }).join("");
+  return `<table><thead><tr><th>Kode</th><th>Tanggal</th><th>Pelanggan</th><th>Layanan</th><th>Berat</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${baris}</tbody></table>`;
+}
+
+function tabelPelanggan() {
+  if (!data.pelanggan.length) return `<div class="empty">Belum ada pelanggan.</div>`;
+  return `<table><thead><tr><th>ID</th><th>Nama</th><th>No. WhatsApp</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody>` +
+    data.pelanggan.map(p => `<tr><td>${esc(p.ID)}</td><td>${esc(p.Nama)}</td><td>${esc(p.NoWA)}</td><td>${esc(p.Alamat)}</td>${aksi(p.ID)}</tr>`).join("") + `</tbody></table>`;
+}
+
+function tabelLayanan() {
+  if (!data.layanan.length) return `<div class="empty">Belum ada layanan.</div>`;
+  return `<table><thead><tr><th>ID</th><th>Layanan</th><th>Harga</th><th>Estimasi</th><th>Aksi</th></tr></thead><tbody>` +
+    data.layanan.map(l => `<tr><td>${esc(l.ID)}</td><td>${esc(l.Nama)}</td><td>${rp(l.Harga)} / ${esc(l.Satuan)}</td><td>${esc(l.EstimasiHari)} hari</td>${aksi(l.ID)}</tr>`).join("") + `</tbody></table>`;
+}
+
+/* ---------- form tambah / ubah ---------- */
+function bidang(entitas, r) {
+  const v = k => esc(r ? r[k] : "");
+  const sel = (k, label, opsi, nilai) => `<label for="f_${k}">${label}</label><select id="f_${k}" name="${k}" required>` +
+    opsi.map(o => `<option value="${esc(o[0])}"${o[0] === nilai ? " selected" : ""}>${esc(o[1])}</option>`).join("") + `</select>`;
+  const inp = (k, label, tipe, extra) => `<label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" type="${tipe}" value="${v(k)}" ${extra || ""} required>`;
+  if (entitas === "pelanggan")
+    return inp("Nama","Nama","text") + inp("NoWA","No. WhatsApp (contoh: 6281234567890)","tel") + inp("Alamat","Alamat","text").replace(" required","");
+  if (entitas === "layanan")
+    return inp("Nama","Nama layanan","text") + inp("Harga","Harga per satuan (Rp)","number",'min="1"') +
+      inp("Satuan","Satuan","text") + inp("EstimasiHari","Estimasi (hari)","number",'min="0"');
+  const pel = data.pelanggan.map(p => [p.ID, p.Nama + " (" + p.ID + ")"]);
+  const lay = r ? data.layanan.map(l => [l.Nama, l.Nama + " - " + rp(l.Harga) + "/" + l.Satuan])
+                : data.layanan.map(l => [l.ID, l.Nama + " - " + rp(l.Harga) + "/" + l.Satuan]);
+  return sel("ID_Pelanggan","Pelanggan",pel, r && r.ID_Pelanggan) +
+         sel(r ? "Layanan" : "LayananID","Layanan",lay, r && r.Layanan) +
+         inp("Berat","Berat (kg)","number",'min="0.1" step="0.1"');
+}
+
+function bukaForm(entitas, id) {
+  if (entitas === "transaksi" && (!data.pelanggan.length || !data.layanan.length)) {
+    toast("Isi data pelanggan dan layanan dulu", true); return;
+  }
+  const key = {pelanggan:"ID", layanan:"ID", transaksi:"Kode"}[entitas];
+  const r = id ? data[entitas].find(x => x[key] === id) : null;
+  edit = {entitas, id: id || null};
+  $("formJudul").textContent = (r ? "Ubah " : "Tambah ") + {pelanggan:"pelanggan", layanan:"layanan", transaksi:"transaksi"}[entitas];
+  $("formIsi").innerHTML = bidang(entitas, r);
+  $("dlgForm").showModal();
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData($("form")).entries());
+  $("simpan").disabled = true;
+  try {
+    let hasil;
+    if (edit.id) hasil = await api({action:"update", entitas:edit.entitas, id:edit.id, data:d});
+    else hasil = await api({action:"create", entitas:edit.entitas, data:d});
+    $("dlgForm").close();
+    toast("Data tersimpan");
+    await muat();
+    if (edit.entitas === "transaksi" && !edit.id) tampilWA(await api({action:"waLink", kode:hasil.Kode}));
+  } catch (err) { toast(err.message, true); }
+  $("simpan").disabled = false;
+});
+$("batal").onclick = () => $("dlgForm").close();
+
+/* ---------- integrasi WhatsApp (wa.me) ---------- */
+function tampilWA(r) {
+  $("waInfo").textContent = "Pesan untuk " + r.nomor + " · status: " + r.status;
+  $("waPesan").textContent = r.pesan;
+  $("waLink").href = r.link;
+  $("dlgWA").showModal();
+}
+$("waTutup").onclick = () => $("dlgWA").close();
+
+/* ---------- event ---------- */
+$("btnMasuk").onclick = masuk;
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
+$("btnKeluar").onclick = keluar;
+$("btnTambah").onclick = () => bukaForm(tab);
+$("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; render(); } };
+
+$("tabel").onclick = async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = b.dataset.id;
+  try {
+    if (b.dataset.act === "edit") bukaForm(tab, id);
+    if (b.dataset.act === "wa") tampilWA(await api({action:"waLink", kode:id}));
+    if (b.dataset.act === "del" && confirm("Hapus data " + id + "?")) {
+      await api({action:"delete", entitas:tab, id}); toast("Data dihapus"); await muat();
+    }
+  } catch (err) { toast(err.message, true); }
+};
+$("tabel").onchange = async e => {
+  const s = e.target.closest("select[data-act=status]"); if (!s) return;
+  try {
+    const r = await api({action:"updateStatus", kode:s.dataset.id, statusBaru:s.value});
+    toast("Status diubah"); await muat(); tampilWA(r);
+  } catch (err) { toast(err.message, true); await muat(); }
+};
+
+if (pin) bukaApp();
+</script>
+</body>
+</html>
